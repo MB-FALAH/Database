@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kateb University - Database System</title>
+    <meta
+      name="description"
+      content="Student, course, enrollment and grade management for Kateb University."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark">KU</span>
+          <span class="brand-text">
+            <strong>Kateb University</strong>
+            <small>Database System</small>
+          </span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="site-nav" id="siteNav">
+          <a href="#features">Features</a>
+          <a href="#stats">Overview</a>
+          <a href="#about">About</a>
+          <a class="btn btn-primary btn-sm" href="dashboard.html">Open Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Academic Information System</p>
+            <h1>One record system for every student at Kateb University.</h1>
+            <p class="lead">
+              Register students, open courses, enroll students and enter grades in one place.
+              Reports for student performance, course enrollment and departments update
+              immediately.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="dashboard.html">Open Dashboard</a>
+              <a class="btn btn-ghost" href="#features">See features</a>
+            </div>
+            <ul class="hero-points">
+              <li>Student, instructor and course records</li>
+              <li>Enrollment and grade entry</li>
+              <li>Live GPA and department reports</li>
+            </ul>
+          </div>
+          <div class="hero-card" aria-hidden="true">
+            <div class="mock-window">
+              <div class="mock-bar"><span></span><span></span><span></span></div>
+              <div class="mock-body">
+                <div class="mock-row mock-head">
+                  <span>Student</span><span>Course</span><span>Grade</span>
+                </div>
+                <div class="mock-row"><span>Alice Ahmadi</span><span>Database Systems</span><span class="chip">A</span></div>
+                <div class="mock-row"><span>Bob Karimi</span><span>Marketing</span><span class="chip">B+</span></div>
+                <div class="mock-row"><span>Sara Noor</span><span>Networks</span><span class="chip">A-</span></div>
+                <div class="mock-gpa">
+                  <span>Department GPA</span>
+                  <strong>3.42</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">What it does</p>
+            <h2>Six parts of one database</h2>
+            <p class="muted">
+              Each part is a table with full create, read, update and delete support through the API.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon">🏛️</span>
+              <h3>Departments</h3>
+              <p>Keep the list of academic departments that own students, instructors and courses.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">🎓</span>
+              <h3>Students</h3>
+              <p>Store names, email, phone and department for every registered student.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">👩‍🏫</span>
+              <h3>Instructors</h3>
+              <p>Record teaching staff and the department each one belongs to.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">📚</span>
+              <h3>Courses</h3>
+              <p>Define courses with credit hours and the department that offers them.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">🗂️</span>
+              <h3>Enrollments</h3>
+              <p>Link a student to a course for a semester and year, with no duplicate records.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">📝</span>
+              <h3>Grades</h3>
+              <p>Enter one grade per enrollment from the allowed set and see the GPA at once.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="stats">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Live overview</p>
+            <h2>Current records</h2>
+            <p class="muted">These numbers come from the API. They refresh when you load the page.</p>
+          </div>
+          <div class="stats" id="statsGrid">
+            <div class="stat"><strong data-stat="departments">-</strong><span>Departments</span></div>
+            <div class="stat"><strong data-stat="students">-</strong><span>Students</span></div>
+            <div class="stat"><strong data-stat="instructors">-</strong><span>Instructors</span></div>
+            <div class="stat"><strong data-stat="courses">-</strong><span>Courses</span></div>
+            <div class="stat"><strong data-stat="enrollments">-</strong><span>Enrollments</span></div>
+            <div class="stat"><strong data-stat="grades">-</strong><span>Grades</span></div>
+          </div>
+          <p class="stats-note" id="statsNote"></p>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <div class="container about-grid">
+          <div>
+            <p class="eyebrow">About the system</p>
+            <h2>Built on a normalized relational design</h2>
+            <p class="muted">
+              The database uses six tables in third normal form. Foreign keys keep records
+              consistent, and a unique key stops the same student from enrolling twice in one
+              course. Every query uses parameters, so the API is safe from SQL injection.
+            </p>
+          </div>
+          <ul class="check-list">
+            <li>Third normal form schema with foreign keys</li>
+            <li>Parameterized queries only</li>
+            <li>Clear JSON errors with status codes</li>
+            <li>Reports for student, course and department</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container cta-inner">
+          <div>
+            <h2>Start with the dashboard</h2>
+            <p>Add a student, enroll them in a course and enter a grade in under a minute.</p>
+          </div>
+          <a class="btn btn-light" href="dashboard.html">Open Dashboard</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span id="year"></span> Kateb University Database System</p>
+        <p class="muted">Database Systems course project</p>
+      </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+      // Landing page: mobile menu, year and live record counts.
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const navToggle = document.getElementById('navToggle');
+      const siteNav = document.getElementById('siteNav');
+      navToggle.addEventListener('click', () => {
+        const open = siteNav.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', String(open));
+      });
+      siteNav.addEventListener('click', (event) => {
+        if (event.target.tagName === 'A') {
+          siteNav.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      async function loadStats() {
+        const note = document.getElementById('statsNote');
+        const entities = ['departments', 'students', 'instructors', 'courses', 'enrollments', 'grades'];
+        try {
+          const results = await Promise.all(entities.map((entity) => api.list(entity)));
+          entities.forEach((entity, index) => {
+            const target = document.querySelector(`[data-stat="${entity}"]`);
+            if (target) target.textContent = results[index].length;
+          });
+        } catch (error) {
+          entities.forEach((entity) => {
+            const target = document.querySelector(`[data-stat="${entity}"]`);
+            if (target) target.textContent = '?';
+          });
+          note.textContent = `Could not load live counts: ${error.message}`;
+        }
+      }
+      loadStats();
+    </script>
+  </body>
+</html>

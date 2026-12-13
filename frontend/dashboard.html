@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Kateb University Database System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="dash-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">KU</span>
+          <span class="brand-text">
+            <strong>Kateb University</strong>
+            <small>Database System</small>
+          </span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="site-nav" id="siteNav">
+          <a href="index.html">Home</a>
+          <a href="#records">Records</a>
+          <a href="#reports">Reports</a>
+          <span class="health-pill" id="healthPill"><span class="dot"></span><span id="healthText">Checking API</span></span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <div class="container">
+        <div class="dash-title">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="muted" style="margin: 0">Manage students, courses, enrollments, grades and reports.</p>
+          </div>
+          <button class="btn btn-ghost" id="refreshBtn">Refresh data</button>
+        </div>
+
+        <div class="alert" id="alert" role="alert" aria-live="polite"></div>
+
+        <div class="tabs">
+          <button class="tab active" data-panel="records">Students &amp; Courses</button>
+          <button class="tab" data-panel="enrollments">Enrollments &amp; Grades</button>
+          <button class="tab" data-panel="reports">Reports</button>
+        </div>
+
+        <!-- ---------- Records ---------- -->
+        <section class="panel active" id="records">
+          <div class="grid-2">
+            <div class="card">
+              <h2>Add student</h2>
+              <form id="studentForm" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="studentFirstName">First name</label>
+                  <input id="studentFirstName" name="FirstName" required maxlength="50" placeholder="Alice" />
+                </div>
+                <div class="field">
+                  <label for="studentLastName">Last name</label>
+                  <input id="studentLastName" name="LastName" required maxlength="50" placeholder="Ahmadi" />
+                </div>
+                <div class="field full">
+                  <label for="studentEmail">Email</label>
+                  <input id="studentEmail" name="Email" type="email" required placeholder="alice@kateb.edu" />
+                </div>
+                <div class="field full">
+                  <label for="studentPhone">Phone (optional)</label>
+                  <input id="studentPhone" name="Phone" maxlength="20" placeholder="0700000000" />
+                </div>
+                <div class="field full">
+                  <label for="studentDept">Department</label>
+                  <select id="studentDept" name="DeptID" required>
+                    <option value="">Select a department</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="studentSubmit" type="submit">Save student</button>
+                  <span class="hint">Names, email and department are required.</span>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>Add course</h2>
+              <form id="courseForm" class="form-grid" novalidate>
+                <div class="field full">
+                  <label for="courseName">Course name</label>
+                  <input id="courseName" name="CourseName" required maxlength="100" placeholder="Database Systems" />
+                </div>
+                <div class="field">
+                  <label for="courseCredits">Credit hours</label>
+                  <input id="courseCredits" name="CreditHours" type="number" min="1" step="1" required placeholder="3" />
+                </div>
+                <div class="field">
+                  <label for="courseDept">Department</label>
+                  <select id="courseDept" name="DeptID" required>
+                    <option value="">Select a department</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="courseSubmit" type="submit">Save course</button>
+                  <span class="hint">Credit hours must be greater than zero.</span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Students</h2>
+              <span class="hint">Every row comes from <code>GET /api/students</code>.</span>
+            </div>
+            <div id="studentsTable"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Courses</h2>
+              <span class="hint">Includes the number of enrolled students.</span>
+            </div>
+            <div id="coursesTable"></div>
+          </div>
+        </section>
+
+        <!-- ---------- Enrollments ---------- -->
+        <section class="panel" id="enrollments">
+          <div class="grid-2">
+            <div class="card">
+              <h2>Enroll a student</h2>
+              <form id="enrollForm" class="form-grid" novalidate>
+                <div class="field full">
+                  <label for="enrollStudent">Student</label>
+                  <select id="enrollStudent" required>
+                    <option value="">Select a student</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="enrollCourse">Course</label>
+                  <select id="enrollCourse" required>
+                    <option value="">Select a course</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="enrollSemester">Semester</label>
+                  <input id="enrollSemester" required maxlength="20" placeholder="Fall" />
+                </div>
+                <div class="field">
+                  <label for="enrollYear">Year</label>
+                  <input id="enrollYear" type="number" min="2000" max="2100" required placeholder="2026" />
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="enrollSubmit" type="submit">Save enrollment</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>Enter a grade</h2>
+              <form id="gradeForm" class="form-grid" novalidate>
+                <div class="field full">
+                  <label for="gradeEnrollment">Enrollment</label>
+                  <select id="gradeEnrollment" required>
+                    <option value="">Select an enrollment</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="gradeValue">Grade</label>
+                  <select id="gradeValue" required>
+                    <option value="">Select a grade</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="gradeSubmit" type="submit">Save grade</button>
+                </div>
+                <p class="formats full">
+                  Allowed grades: A, A-, B+, B, B-, C+, C, C-, D, F. One grade per enrollment.
+                </p>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Enrollments</h2>
+              <span class="hint">A student cannot enroll twice in the same course, semester and year.</span>
+            </div>
+            <div id="enrollmentsTable"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Grades</h2>
+              <span class="hint">Reports update when you save a grade.</span>
+            </div>
+            <div id="gradesTable"></div>
+          </div>
+        </section>
+
+        <!-- ---------- Reports ---------- -->
+        <section class="panel" id="reports">
+          <div class="card">
+            <h2>Student performance</h2>
+            <div class="toolbar" style="margin-bottom: 1rem">
+              <div class="field">
+                <label for="reportStudent">Student</label>
+                <select id="reportStudent">
+                  <option value="">Select a student</option>
+                </select>
+              </div>
+            </div>
+            <div id="studentReport"><div class="empty">Select a student to see the report.</div></div>
+          </div>
+
+          <div class="card">
+            <h2>Course enrollment</h2>
+            <div class="toolbar" style="margin-bottom: 1rem">
+              <div class="field">
+                <label for="reportCourse">Course</label>
+                <select id="reportCourse">
+                  <option value="">Select a course</option>
+                </select>
+              </div>
+            </div>
+            <div id="courseReport"><div class="empty">Select a course to see the report.</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Department summary</h2>
+              <button class="btn btn-ghost btn-sm" id="deptReportBtn" type="button">Reload</button>
+            </div>
+            <div id="departmentReport"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span id="year"></span> Kateb University Database System</p>
+        <p>Database Systems course project</p>
+      </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>
