@@ -5,3 +5,6 @@ backups/
 *.log
 .DS_Store
 coverage/
+.freebuff/
+.cloud-attachments/
+*.zip
