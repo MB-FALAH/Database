@@ -7,10 +7,10 @@ function createFakePool() {
       { DeptID: 2, DeptName: 'Business' }
     ],
     Student: [
-      { StudentID: 1, FirstName: 'Alice', LastName: 'Ahmadi', Email: 'alice@kateb.edu', Phone: '0700000001', DeptID: 1 },
-      { StudentID: 2, FirstName: 'Bob', LastName: 'Karimi', Email: 'bob@kateb.edu', Phone: '0700000002', DeptID: 2 }
+      { StudentID: 1, FirstName: 'Ahmad', LastName: 'Mahmoudi', Email: 'ahmad@moraa.edu.af', Phone: '0700000001', DeptID: 1 },
+      { StudentID: 2, FirstName: 'Ali', LastName: 'Rezaei', Email: 'ali@moraa.edu.af', Phone: '0700000002', DeptID: 2 }
     ],
-    Instructor: [{ InstructorID: 1, Name: 'Dr. Sara', Email: 'sara@kateb.edu', DeptID: 1 }],
+    Instructor: [{ InstructorID: 1, Name: 'Dr. Sima Anwari', Email: 'sima.anwari@moraa.edu.af', DeptID: 1 }],
     Course: [
       { CourseID: 1, CourseName: 'Database Systems', CreditHours: 3, DeptID: 1 },
       { CourseID: 2, CourseName: 'Marketing', CreditHours: 3, DeptID: 2 }

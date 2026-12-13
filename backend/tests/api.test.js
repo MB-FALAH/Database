@@ -78,14 +78,14 @@ test('students: validation errors', async () => {
   assert.equal(badEmail.status, 400);
 
   const badDept = await api('POST', '/api/students', {
-    FirstName: 'A', LastName: 'B', Email: 'a@kateb.edu', DeptID: 999
+    FirstName: 'A', LastName: 'B', Email: 'a@moraa.edu.af', DeptID: 999
   });
   assert.equal(badDept.status, 400);
 });
 
 test('students: full CRUD cycle', async () => {
   const created = await api('POST', '/api/students', {
-    FirstName: 'Sara', LastName: 'Noori', Email: 'sara.noori@kateb.edu', Phone: '0700111222', DeptID: 1
+    FirstName: 'Fatima', LastName: 'Noori', Email: 'fatima.noori@moraa.edu.af', Phone: '0700111222', DeptID: 1
   });
   assert.equal(created.status, 201);
   const id = created.body.StudentID;
@@ -95,7 +95,7 @@ test('students: full CRUD cycle', async () => {
   assert.ok(list.body.some((s) => s.StudentID === id));
 
   const updated = await api('PUT', `/api/students/${id}`, {
-    FirstName: 'Sara', LastName: 'Noori', Email: 'sara.noori@kateb.edu', Phone: '0700999888', DeptID: 2
+    FirstName: 'Fatima', LastName: 'Noori', Email: 'fatima.noori@moraa.edu.af', Phone: '0700999888', DeptID: 2
   });
   assert.equal(updated.status, 200);
   assert.equal(updated.body.DeptID, 2);
@@ -108,11 +108,11 @@ test('instructors: CRUD and email validation', async () => {
   const bad = await api('POST', '/api/instructors', { Name: 'Dr. X', Email: 'bad', DeptID: 1 });
   assert.equal(bad.status, 400);
 
-  const created = await api('POST', '/api/instructors', { Name: 'Dr. Zahra', Email: 'zahra@kateb.edu', DeptID: 1 });
+  const created = await api('POST', '/api/instructors', { Name: 'Dr. Zahra', Email: 'zahra.karimi@moraa.edu.af', DeptID: 1 });
   assert.equal(created.status, 201);
   const id = created.body.InstructorID;
 
-  const updated = await api('PUT', `/api/instructors/${id}`, { Name: 'Dr. Zahra A.', Email: 'zahra@kateb.edu', DeptID: 2 });
+  const updated = await api('PUT', `/api/instructors/${id}`, { Name: 'Dr. Zahra A.', Email: 'zahra.karimi@moraa.edu.af', DeptID: 2 });
   assert.equal(updated.status, 200);
   assert.equal(updated.body.Name, 'Dr. Zahra A.');
 

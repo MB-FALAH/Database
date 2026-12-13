@@ -1,7 +1,8 @@
-# Normalization
+# Normalization and Database Standards
 
 This document shows how the schema in `database/schema.sql` moves from an
-un-normalized design to third normal form (3NF).
+un-normalized design to third normal form (3NF), then lists the physical
+standards that the schema applies.
 
 ## 1. Starting point: one wide sheet
 
@@ -9,13 +10,13 @@ The first design stored everything in one table:
 
 | StudentID | StudentName | Email | Phone | DeptName | Courses | Grades |
 |-----------|-------------|-------|-------|----------|---------|--------|
-| 1 | Alice Ahmadi | alice@kateb.edu | 0700... | Computer Science | Database Systems, Networks | A, B+ |
+| 1 | Ahmad Mahmoudi | ahmad@moraa.edu.af | 0700... | Computer Science | Database Systems, Computer Networks | A, B+ |
 
 This sheet has three problems:
 
 - A student with two courses repeats the name, email, phone and department.
 - A grade belongs to one course. It has no meaning at the student level.
-- The list "Database Systems, Networks" is not atomic.
+- The list "Database Systems, Computer Networks" is not atomic.
 
 ## 2. First normal form (1NF)
 
@@ -30,8 +31,8 @@ Result:
 
 | StudentID | StudentName | Email | DeptName | CourseName | Grade |
 |-----------|-------------|-------|----------|------------|-------|
-| 1 | Alice | alice@kateb.edu | Computer Science | Database Systems | A |
-| 1 | Alice | alice@kateb.edu | Computer Science | Networks | B+ |
+| 1 | Ahmad Mahmoudi | ahmad@moraa.edu.af | Computer Science | Database Systems | A |
+| 1 | Ahmad Mahmoudi | ahmad@moraa.edu.af | Computer Science | Computer Networks | B+ |
 
 The key is now `(StudentID, CourseName)`.
 
@@ -44,11 +45,13 @@ In the table above, `StudentName`, `Email` and `DeptName` depend on
 
 Changes:
 
-- `Student(StudentID, StudentName, Email, DeptName)` holds student data.
-- `Course(CourseID, CourseName, CreditHours)` holds course data.
-- `Enrollment(StudentID, CourseID, Grade)` links them.
+- `Student(StudentID, FirstName, LastName, Email, Phone, DeptID)` holds
+  student data.
+- `Course(CourseID, CourseName, CreditHours, DeptID)` holds course data.
+- `Enrollment(StudentID, CourseID, Semester, Year)` links them.
+- The grade moves to `Grade(EnrollID, GradeValue)`.
 
-Now `Grade` depends on the full enrollment key.
+Now every non-key column depends on the whole key of its table.
 
 ## 4. Third normal form (3NF)
 
@@ -61,23 +64,23 @@ transitive dependency.
 Changes:
 
 - `Department(DeptID, DeptName)` is its own table.
-- `Student.DeptID` and `Course.DeptID` become foreign keys.
-- `Instructor(DeptID)` also points to `Department`.
-- `Grade` moves out of `Enrollment` into its own table, because one enrollment
-  has at most one grade and a grade can be added later.
+- `Student.DeptID`, `Instructor.DeptID` and `Course.DeptID` become foreign
+  keys.
+- `Grade` stays in its own table, because one enrollment has at most one grade
+  and a grade can be added later.
 
 ## 5. Final schema
 
 Six tables:
 
-| Table | Primary key | Foreign keys |
-|-------|-------------|--------------|
-| `Department` | `DeptID` | - |
-| `Student` | `StudentID` | `DeptID -> Department` |
-| `Instructor` | `InstructorID` | `DeptID -> Department` |
-| `Course` | `CourseID` | `DeptID -> Department` |
-| `Enrollment` | `EnrollID` | `StudentID -> Student`, `CourseID -> Course` |
-| `Grade` | `GradeID` | `EnrollID -> Enrollment` |
+| Table | Primary key | Foreign keys | Other keys |
+|-------|-------------|--------------|------------|
+| `Department` | `DeptID` | - | unique `DeptName` |
+| `Student` | `StudentID` | `DeptID -> Department` | unique `Email` |
+| `Instructor` | `InstructorID` | `DeptID -> Department` | unique `Email` |
+| `Course` | `CourseID` | `DeptID -> Department` | check `CreditHours > 0` |
+| `Enrollment` | `EnrollID` | `StudentID -> Student`, `CourseID -> Course` | unique `(StudentID, CourseID, Semester, Year)` |
+| `Grade` | `GradeID` | `EnrollID -> Enrollment` | unique `EnrollID`, check allowed grades |
 
 ## 6. Why each table is in 3NF
 
@@ -90,23 +93,61 @@ Six tables:
   `Grade` is not here, so a new enrollment has no grade row yet.
 - **Grade**: `GradeValue` depends on the enrollment and nothing else.
 
-## 7. Constraints that keep the data correct
+## 7. Physical standards applied
 
-- `Student.Email` is unique.
-- `Instructor.Email` is unique.
-- `Department.DeptName` is unique.
-- `Course.CreditHours` must be greater than zero (`CHECK`).
-- `Enrollment` has `UNIQUE(StudentID, CourseID, Semester, Year)`. A student
-  cannot take the same course twice in one term.
-- `Grade.EnrollID` is unique. One grade per enrollment.
-- Foreign keys stop orphan rows.
+| Standard | Implementation |
+|----------|----------------|
+| Storage engine | `ENGINE=InnoDB` on all six tables. |
+| Character set | `utf8mb4` / `utf8mb4_unicode_ci` on the database and every table. |
+| Primary keys | Named `PRIMARY KEY` on every table. |
+| Foreign keys | Named `fk_*` with `ON DELETE RESTRICT ON UPDATE CASCADE`; `Grade -> Enrollment` uses `ON DELETE CASCADE`. |
+| NOT NULL | Required columns are `NOT NULL`. `Phone` is the only optional student field. |
+| UNIQUE | Emails, department names, the enrollment term and the grade per enrollment. |
+| CHECK | Positive credit hours, allowed grade set, year range, email shape. |
+| Indexes | Every foreign-key column, plus `(Semester, Year)` and `GradeValue`. |
+| Audit columns | `created_at` and `updated_at` (auto-updated) on every table. |
+| Naming | Existing entity and key names follow the Word specification; new objects use snake_case. |
 
-## 8. Deliberate limits
+## 8. Reporting objects
 
-The schema has no `Course.InstructorID` column. The project scope links
+`database/constraints.sql` adds:
+
+- `vw_StudentPerformance`: one row per student with courses enrolled, courses
+  graded, graded credits and credit-weighted GPA.
+- `vw_CourseEnrollment`: course, term, student name and grade in one list.
+- `vw_DepartmentSummary`: student, instructor and course counts per department.
+- `sp_StudentGPA(studentId)`: returns the GPA row for one student.
+- `trg_grade_before_insert` / `trg_grade_before_update`: trim and uppercase
+  `GradeValue` before the CHECK constraint runs.
+
+The API does not depend on these objects. They exist for MySQL Workbench users
+and for SQL reports, and they give the same GPA result as the API.
+
+## 9. Indexing and performance
+
+- `idx_student_dept`, `idx_instructor_dept` and `idx_course_dept` support the
+  department joins and the department summary.
+- `idx_enrollment_student` and `idx_enrollment_course` support the student and
+  course reports.
+- `idx_enrollment_term` supports term filters.
+- `uq_grade_enrollment` is a unique index, so the enrollment-to-grade join uses
+  an index and a second grade is rejected by the database.
+- The report views use `LEFT JOIN`, so a student or course with no enrollment
+  still appears.
+- The API selects explicit columns only. It never uses `SELECT *`, so it does
+  not read the audit columns it does not need.
+
+Check a plan with:
+
+```sql
+EXPLAIN SELECT s.StudentID, s.FirstName, s.LastName
+FROM Student s JOIN Department d ON d.DeptID = s.DeptID
+WHERE s.DeptID = 1;
+```
+
+## 10. Deliberate limits
+
+The schema has no `Course.InstructorID` column. The Word specification links
 instructors to departments only. If a course needs a teacher later, add
-`InstructorID` to `Course` with a foreign key. That column would still keep
-the table in 3NF.
-
-Indexes `idx_student_dept` and `idx_course_dept` support the department joins
-used in the reports.
+`InstructorID` to `Course` with a foreign key. That column would still keep the
+table in 3NF.

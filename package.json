@@ -1,14 +1,15 @@
 {
-  "name": "kateb-university-db-system",
+  "name": "moraa-university-db-system",
   "version": "1.0.0",
   "private": true,
-  "description": "Kateb University Database System - full lifecycle project",
+  "description": "Moraa University Database System - full lifecycle project",
   "scripts": {
     "install:backend": "npm --prefix backend install",
     "start": "npm --prefix backend start",
     "dev": "npm --prefix backend run dev",
     "test": "npm --prefix backend test",
     "db:init": "npm --prefix backend run db:init",
+    "db:check": "npm --prefix backend run db:check",
     "backup": "bash scripts/backup.sh",
     "restore": "bash scripts/restore.sh"
   }

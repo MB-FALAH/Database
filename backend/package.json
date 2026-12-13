@@ -1,13 +1,14 @@
 {
-  "name": "kateb-backend",
+  "name": "moraa-backend",
   "version": "1.0.0",
-  "description": "Kateb University Database System - Express API",
+  "description": "Moraa University Database System - Express API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
     "db:init": "node scripts/initDb.js",
+    "db:check": "node scripts/checkConnection.js",
     "backup": "bash ../scripts/backup.sh"
   },
   "engines": {

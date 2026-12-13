@@ -1,4 +1,4 @@
-// Small fetch wrapper for the Kateb University API.
+// Small fetch wrapper for the Moraa University API.
 // The API is served by the same Express app, so the base path is relative by default.
 const API_BASE = window.API_BASE || '/api';
 

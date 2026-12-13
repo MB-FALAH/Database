@@ -11,7 +11,7 @@ const PORT = Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
 const HOST = (process.env.HOST || '').trim() || '127.0.0.1';
 
 const server = app.listen(PORT, HOST, () => {
-  console.log(`Kateb University API listening on http://${HOST}:${PORT}`);
+  console.log(`Moraa University API listening on http://${HOST}:${PORT}`);
 });
 
 function shutdown() {

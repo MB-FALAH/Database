@@ -28,7 +28,7 @@ Errors always look like this:
 ### `GET /api/health`
 
 ```json
-{ "status": "ok", "service": "kateb-university-api", "time": "2026-12-13T20:00:00.000Z" }
+{ "status": "ok", "service": "moraa-university-api", "time": "2026-12-13T20:00:00.000Z" }
 ```
 
 ## Resource pattern
@@ -78,7 +78,7 @@ Read routes return `DeptName` too.
 ```bash
 curl -X POST http://127.0.0.1:3000/api/students \
   -H "Content-Type: application/json" \
-  -d '{"FirstName":"Alice","LastName":"Ahmadi","Email":"alice@kateb.edu","Phone":"0700000001","DeptID":1}'
+  -d '{"FirstName":"Ahmad","LastName":"Mahmoudi","Email":"ahmad@moraa.edu.af","Phone":"0700100001","DeptID":1}'
 ```
 
 ## Instructors
@@ -141,7 +141,7 @@ C 2.0, C- 1.75, D 1.0, F 0.0. GPA is credit-weighted over graded courses.
 
 ```json
 {
-  "student": { "StudentID": 1, "FirstName": "Alice", "LastName": "Ahmadi", "Email": "alice@kateb.edu" },
+  "student": { "StudentID": 1, "FirstName": "Ahmad", "LastName": "Mahmoudi", "Email": "ahmad@moraa.edu.af" },
   "summary": { "courses": 2, "gradedCourses": 1, "gradedCredits": 3, "gpa": 3.5 },
   "enrollments": [
     {
@@ -171,7 +171,7 @@ C 2.0, C- 1.75, D 1.0, F 0.0. GPA is credit-weighted over graded courses.
       "Semester": "Fall",
       "Year": 2026,
       "StudentID": 1,
-      "StudentName": "Alice Ahmadi",
+      "StudentName": "Ahmad Mahmoudi",
       "GradeValue": "B+"
     }
   ]
@@ -194,13 +194,31 @@ C 2.0, C- 1.75, D 1.0, F 0.0. GPA is credit-weighted over graded courses.
 ]
 ```
 
+## Database objects used by reports
+
+SQL users can read the same results from MySQL Workbench:
+
+| Object | Purpose |
+|--------|---------|
+| `vw_StudentPerformance` | Courses, graded credits and credit-weighted GPA for each student |
+| `vw_CourseEnrollment` | Enrollment list with student name and grade for each course |
+| `vw_DepartmentSummary` | Student, instructor and course counts per department |
+| `sp_StudentGPA(studentId)` | One row with the GPA for a student |
+| `trg_grade_before_insert` | Trims and uppercases `GradeValue` before insert |
+| `trg_grade_before_update` | Trims and uppercases `GradeValue` before update |
+
+```sql
+CALL sp_StudentGPA(1);
+SELECT * FROM vw_DepartmentSummary;
+```
+
 ## Status code examples
 
 ```bash
 # 400 - missing field
 curl -X POST http://127.0.0.1:3000/api/students \
   -H "Content-Type: application/json" \
-  -d '{"FirstName":"Alice"}'
+  -d '{"FirstName":"Ahmad"}'
 # {"error":"LastName is required (max 50 characters)."}
 
 # 400 - bad foreign key

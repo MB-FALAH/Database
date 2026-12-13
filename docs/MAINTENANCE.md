@@ -1,7 +1,7 @@
 # Maintenance and Operations
 
 This document covers day-to-day operation: start, stop, back up, restore,
-monitor and change the Kateb University database system.
+monitor and change the Moraa University database system.
 
 ## 1. Configuration
 
@@ -17,7 +17,7 @@ cp backend/.env.example backend/.env
 | `DB_PORT` | `3306` | MySQL port |
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASSWORD` | empty | MySQL password |
-| `DB_NAME` | `kateb_university` | Database name |
+| `DB_NAME` | `moraa_university` | Database name |
 | `HOST` | `127.0.0.1` | API bind address |
 | `PORT` | `3000` | API port |
 
@@ -55,7 +55,7 @@ bash scripts/backup.sh
 npm run backup      # same script
 ```
 
-Output: `backups/kateb_YYYYmmdd_HHMMSS.sql`. The `backups/` folder is
+Output: `backups/moraa_YYYYmmdd_HHMMSS.sql`. The `backups/` folder is
 git-ignored. The script reads `backend/.env`, so it uses the same settings as
 the app. It uses `--single-transaction`, so the dump is consistent while the
 app runs.
@@ -63,7 +63,7 @@ app runs.
 Schedule (Linux cron example, 02:00 every day):
 
 ```cron
-0 2 * * * cd /opt/kateb && bash scripts/backup.sh >> backups/backup.log 2>&1
+0 2 * * * cd /opt/moraa && bash scripts/backup.sh >> backups/backup.log 2>&1
 ```
 
 Windows: use Task Scheduler with Git Bash and the same script.
@@ -72,13 +72,13 @@ Keep three copies: the server disk, a second disk, and an off-site copy.
 Delete dumps older than 30 days:
 
 ```bash
-find backups -name 'kateb_*.sql' -mtime +30 -delete
+find backups -name 'moraa_*.sql' -mtime +30 -delete
 ```
 
 ## 4. Restore
 
 ```bash
-bash scripts/restore.sh backups/kateb_20261213_020000.sql
+bash scripts/restore.sh backups/moraa_20261213_020000.sql
 ```
 
 With no argument, the script uses the newest dump. It creates the database if
@@ -110,7 +110,32 @@ Collect logs with `docker compose logs app` or the process manager you use.
 A jump in `500` lines means the database connection or a query is broken.
 Check `DB_*` values and that MySQL is up.
 
-## 7. Change process for the schema
+## 7. Indexing and performance
+
+Every foreign-key column has an index: `idx_student_dept`, `idx_instructor_dept`,
+`idx_course_dept`, `idx_enrollment_student` and `idx_enrollment_course`. These
+indexes make the department joins and the student and course reports use an
+index scan instead of a full table scan. `idx_enrollment_term` helps term
+filters, and `uq_grade_enrollment` gives one indexed row per enrollment.
+
+Rules for new queries:
+
+1. Select explicit columns. Do not use `SELECT *`.
+2. Filter and join on indexed columns.
+3. Use `EXPLAIN` before you add a slow report.
+4. Add an index only when a query needs it. Each index slows down inserts and
+   updates.
+
+```sql
+EXPLAIN SELECT s.StudentID, s.FirstName, s.LastName
+FROM Student s JOIN Department d ON d.DeptID = s.DeptID
+WHERE s.DeptID = 1;
+```
+
+The API selects seven columns or fewer per row, and the dataset is small, so a
+typical report answers in a few milliseconds on a laptop.
+
+## 8. Change process for the schema
 
 1. Take a backup first.
 2. Edit `database/schema.sql`.
@@ -124,7 +149,7 @@ Check `DB_*` values and that MySQL is up.
 Never change a live table by hand without a migration file. Keep the file in
 the repository so you can repeat the change.
 
-## 8. Common problems
+## 9. Common problems
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
@@ -136,7 +161,7 @@ the repository so you can repeat the change.
 | Dashboard shows "API offline" | Server not started, or another port | Start the server; check `PORT` |
 | Port `3000` already in use | Another process holds it | Set `PORT=3001` in `backend/.env` |
 
-## 9. Upgrade Node packages
+## 10. Upgrade Node packages
 
 ```bash
 cd backend
@@ -148,7 +173,7 @@ npm test
 Do this in a branch. Run the tests before you deploy. Keep
 `backend/package-lock.json` in the repository so installs are repeatable.
 
-## 10. Handover checklist
+## 11. Handover checklist
 
 - `backend/.env` values are in the team password store.
 - The backup schedule is active and one restore was tested.

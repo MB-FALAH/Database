@@ -1,4 +1,4 @@
-# Kateb University API image
+# Moraa University API image
 FROM node:20-alpine
 
 WORKDIR /app

@@ -14,14 +14,14 @@ DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_PORT="${DB_PORT:-3306}"
 DB_USER="${DB_USER:-root}"
 DB_PASSWORD="${DB_PASSWORD:-}"
-DB_NAME="${DB_NAME:-kateb_university}"
+DB_NAME="${DB_NAME:-moraa_university}"
 
 FILE="${1:-}"
 if [ -z "$FILE" ]; then
   FILE="$(ls -t backups/*.sql 2>/dev/null | head -n 1 || true)"
 fi
 if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
-  echo "No backup file found. Give a file path: scripts/restore.sh backups/kateb_20260101_120000.sql"
+  echo "No backup file found. Give a file path: scripts/restore.sh backups/moraa_20260101_120000.sql"
   exit 1
 fi
 

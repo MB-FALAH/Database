@@ -77,17 +77,20 @@ Open `http://127.0.0.1:3000/dashboard.html` and check:
 5. Try a bad email and a second grade for the same enrollment. Both show a
    red message from the API.
 
-### 3. Database check with MySQL
+### 3. Database check with XAMPP MySQL
 
 ```bash
 npm run db:init
-mysql -u root -p kateb_university -e "SELECT * FROM Student;"
+npm run db:check     # SELECT COUNT(*) AS n FROM Student through backend/db.js
+C:/xampp/mysql/bin/mysql.exe -u root moraa_university -e "SELECT COUNT(*) AS n FROM Student;"
+C:/xampp/mysql/bin/mysql.exe -u root moraa_university -e "SHOW FULL TABLES;"
+C:/xampp/mysql/bin/mysql.exe -u root moraa_university -e "CALL sp_StudentGPA(1);"
 ```
 
 ## Test data rules
 
 - Use email addresses that are not in `sample_data.sql`.
-- Delete records you create, or use a separate database (`DB_NAME=kateb_test`)
+- Delete records you create, or use a separate database (`DB_NAME=moraa_test`)
   when you test against real MySQL.
 - The tests do not touch a real database, so they are safe to run at any time.
 
