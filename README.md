@@ -57,31 +57,47 @@ npm test
 | Tool | Where | Notes |
 |------|-------|-------|
 | MySQL Server 26.10.0 | `C:\Program Files\MySQL\MySQL Server 26.10\` | Runs on port `3307`, next to XAMPP MariaDB on `3306`. User `root`, password `1234`. |
-| MySQL Workbench 26.10.1 | `C:\Program Files\MySQL\MySQL Workbench 26.10\` | This version has no Reverse Engineer option. |
-| HeidiSQL | `C:\xampp\heidisql\heidisql.exe` (XAMPP) | Use it for EER diagrams: select the tables, then Tools > ER Diagram or `F12`. |
+| MySQL Workbench 26.10.1 | `C:\Program Files\MySQL\MySQL Workbench\` | This version has no Reverse Engineer wizard and no model editor, so it cannot open a `.mwb` file. |
 
 - The database `moraa_university` was migrated from XAMPP MariaDB to MySQL Server
   26.10 on port `3307`. The backend `.env` uses `DB_PORT=3307` and
   `DB_PASSWORD=1234`.
-- MySQL Workbench 26.10 removed Reverse Engineer. Use HeidiSQL to draw an EER
-  diagram from the live database. In HeidiSQL: open the session (host
-  `127.0.0.1`, port `3307`, user `root`, password `1234`), select the six tables,
-  press `F12`, right-click the empty space and pick **Arrange tables**, then
-  **File > Export diagram > As image file** and choose PNG.
-- HeidiSQL is not needed for the file in `diagrams/`: `scripts/generate_erd_png.py`
-  reads tables, columns, keys and foreign keys from `information_schema` and
-  writes `diagrams/Moraa_University_ERD.png` with each foreign key drawn as a
-  one-to-many link:
-
-  ```bash
-  python scripts/generate_erd_png.py diagrams/Moraa_University_ERD.png
-  ```
-
-  It needs Python 3 and Pillow (`pip install pillow`).
+- MySQL Workbench 26.10 removed Reverse Engineer. The model file in `diagrams/`
+  is made by a script instead, so no wizard is needed.
 - The project folder was renamed from `KKateb_University_DB_System` to
   `Moraa_University_DB_System`. All paths in this file use the new name.
 - The project repository is <https://github.com/MB-FALAH/Database> (branch
   `main`).
+
+## EER Diagram
+
+| File | Use |
+|------|-----|
+| `diagrams/Moraa_University_Model.mwb` | Editable model. Open it with a MySQL Workbench that has a model editor (8.0 or 8.0 CE). Change table positions, colors and notes, then save. |
+| `diagrams/Moraa_University_ERD.png` | PNG export of the same model, for reports. |
+| `scripts/generate_mwb.py` | Reads the live schema and writes the `.mwb` file. |
+| `scripts/render_mwb_png.py` | Reads the `.mwb` file and writes the PNG. |
+
+The model holds the six tables, all 36 columns, the primary keys, the unique
+keys, the six foreign keys and one diagram with one box for each table. The
+boxes sit in three columns and four rows, so no two boxes overlap.
+
+```bash
+# make the model from the live database
+python scripts/generate_mwb.py diagrams/Moraa_University_Model.mwb
+
+# make the PNG from the model
+python scripts/render_mwb_png.py diagrams/Moraa_University_Model.mwb diagrams/Moraa_University_ERD.png
+```
+
+Both scripts need Python 3. The PNG script also needs Pillow
+(`pip install pillow`). `generate_mwb.py` calls the MySQL client at
+`C:\Program Files\MySQL\MySQL Server 26.10\bin\mysql.exe`.
+
+Note: the installed MySQL Workbench 26.10.1 is built on MySQL Shell and has no
+model editor. It opens `.mwb` files only as an unknown file type. To edit the
+model, install MySQL Workbench 8.0 CE next to it and double-click the `.mwb`
+file. The file uses the Workbench model format version 1.4.4.
 
 ## Project layout
 
@@ -109,8 +125,8 @@ frontend/
   js/api.js         fetch wrapper
   js/dashboard.js   dashboard logic
 docs/               normalization, API, testing, maintenance
-diagrams/           ER diagram (ERD.md) and Moraa_University_ERD.png
-scripts/            backup.sh and restore.sh
+diagrams/           ER diagram: ERD.md, Moraa_University_Model.mwb, Moraa_University_ERD.png
+scripts/            backup.sh, restore.sh, generate_mwb.py, render_mwb_png.py
 ```
 
 ## Database standards (all applied in `database/schema.sql`)
