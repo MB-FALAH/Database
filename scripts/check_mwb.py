@@ -5,6 +5,13 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 
+def norm(guid):
+    """Workbench writes object ids and links as {GUID}; drop the braces."""
+    if guid is None:
+        return ""
+    return guid.strip().strip("{}").upper()
+
+
 def child(el, key):
     for c in el:
         if c.get("key") == key:
@@ -26,7 +33,7 @@ def main(path):
     print("format:", root.get("grt_format"), root.get("document_type"),
           "version:", root.get("version"))
 
-    by_id = {e.get("id"): e for e in root.iter("value") if e.get("id")}
+    by_id = {norm(e.get("id")): e for e in root.iter("value") if e.get("id")}
     schema = next(e for e in root.iter("value")
                   if e.get("struct-name") == "db.mysql.Schema")
     tables = {}
@@ -37,11 +44,11 @@ def main(path):
         cols = [text_of(c, "name") for c in child(tbl, "columns")]
         fks = []
         for fk in child(tbl, "foreignKeys"):
-            ref = text_of(by_id[text_of(fk, "referencedTable")], "name") \
+            ref = text_of(by_id[norm(text_of(fk, "referencedTable"))], "name") \
                 if child(fk, "referencedTable") is not None else "?"
-            local = [text_of(by_id[(c.text or "").strip()], "name")
+            local = [text_of(by_id[norm(c.text)], "name")
                      for c in child(fk, "columns")]
-            refcols = [text_of(by_id[(c.text or "").strip()], "name")
+            refcols = [text_of(by_id[norm(c.text)], "name")
                        for c in child(fk, "referencedColumns")]
             fks.append((text_of(fk, "name"), ref, local, refcols))
         pks = [text_of(idx, "name") for idx in child(tbl, "indices")
@@ -79,7 +86,7 @@ def main(path):
 
     uuids = set(by_id)
     broken = [e.text for e in root.iter("link")
-              if e.text and e.text.count("-") == 4 and e.text not in uuids]
+              if e.text and norm(e.text).count("-") == 4 and norm(e.text) not in uuids]
     print("broken links:", broken or "none")
 
 

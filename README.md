@@ -58,12 +58,14 @@ npm test
 |------|-------|-------|
 | MySQL Server 26.10.0 | `C:\Program Files\MySQL\MySQL Server 26.10\` | Runs on port `3307`, next to XAMPP MariaDB on `3306`. User `root`, password `1234`. |
 | MySQL Workbench 26.10.1 | `C:\Program Files\MySQL\MySQL Workbench\` | This version has no Reverse Engineer wizard and no model editor, so it cannot open a `.mwb` file. |
+| MySQL Workbench 8.0 CE | `C:\Program Files\MySQL\MySQL Workbench 8.0 CE\` | Has the Reverse Engineer wizard and the model editor. This build makes the `.mwb` file. |
 
 - The database `moraa_university` was migrated from XAMPP MariaDB to MySQL Server
   26.10 on port `3307`. The backend `.env` uses `DB_PORT=3307` and
   `DB_PASSWORD=1234`.
 - MySQL Workbench 26.10 removed Reverse Engineer. The model file in `diagrams/`
-  is made by a script instead, so no wizard is needed.
+  is made by MySQL Workbench 8.0 CE, which reads the live database and saves the
+  file with its own saver. A script starts that work.
 - The project folder was renamed from `KKateb_University_DB_System` to
   `Moraa_University_DB_System`. All paths in this file use the new name.
 - The project repository is <https://github.com/MB-FALAH/Database> (branch
@@ -75,29 +77,41 @@ npm test
 |------|-----|
 | `diagrams/Moraa_University_Model.mwb` | Editable model. Open it with a MySQL Workbench that has a model editor (8.0 or 8.0 CE). Change table positions, colors and notes, then save. |
 | `diagrams/Moraa_University_ERD.png` | PNG export of the same model, for reports. |
-| `scripts/generate_mwb.py` | Reads the live schema and writes the `.mwb` file. |
+| `scripts/reverse_engineer_mwb.py` | Runs inside MySQL Workbench 8.0 CE. Reads the live schema and saves the `.mwb` file. |
 | `scripts/render_mwb_png.py` | Reads the `.mwb` file and writes the PNG. |
+| `scripts/check_mwb.py` | Reads the `.mwb` file and prints its tables, keys, boxes and any broken link. |
 
 The model holds the six tables, all 36 columns, the primary keys, the unique
 keys, the six foreign keys and one diagram with one box for each table. The
 boxes sit in three columns and four rows, so no two boxes overlap.
 
+The file is native. MySQL Workbench 8.0 CE reads the live schema with its own
+Reverse Engineer engine, builds the diagram, and writes the file with its own
+saver (`Workbench.saveModelAs`). The format is the format Workbench expects, so
+you can open the file, drag the boxes, change the colors, add notes and save.
+
 ```bash
-# make the model from the live database
-python scripts/generate_mwb.py diagrams/Moraa_University_Model.mwb
+# make the model with Workbench 8.0 CE (Workbench runs the script, then quits)
+"C:\Program Files\MySQL\MySQL Workbench 8.0 CE\MySQLWorkbench.exe" \
+  --run-script "D:\Moraa_University_DB_System\scripts\reverse_engineer_mwb.py" \
+  --quit-when-done
+
+# check the model: tables, columns, keys, boxes, broken links
+python scripts/check_mwb.py diagrams/Moraa_University_Model.mwb
 
 # make the PNG from the model
 python scripts/render_mwb_png.py diagrams/Moraa_University_Model.mwb diagrams/Moraa_University_ERD.png
 ```
 
-Both scripts need Python 3. The PNG script also needs Pillow
-(`pip install pillow`). `generate_mwb.py` calls the MySQL client at
-`C:\Program Files\MySQL\MySQL Server 26.10\bin\mysql.exe`.
+The script uses host `127.0.0.1`, port `3307`, user `root` and password `1234`.
+Change the constants at the top of the file to use other values. The script
+writes a log to `scripts/_reverse_engineer.log`. `render_mwb_png.py` needs
+Pillow (`pip install pillow`).
 
 Note: the installed MySQL Workbench 26.10.1 is built on MySQL Shell and has no
 model editor. It opens `.mwb` files only as an unknown file type. To edit the
-model, install MySQL Workbench 8.0 CE next to it and double-click the `.mwb`
-file. The file uses the Workbench model format version 1.4.4.
+model, use MySQL Workbench 8.0 CE and double-click the `.mwb` file. The file
+uses the Workbench model format version 1.4.4.
 
 ## Project layout
 
@@ -126,7 +140,7 @@ frontend/
   js/dashboard.js   dashboard logic
 docs/               normalization, API, testing, maintenance
 diagrams/           ER diagram: ERD.md, Moraa_University_Model.mwb, Moraa_University_ERD.png
-scripts/            backup.sh, restore.sh, generate_mwb.py, render_mwb_png.py
+scripts/            backup.sh, restore.sh, reverse_engineer_mwb.py, render_mwb_png.py, check_mwb.py
 ```
 
 ## Database standards (all applied in `database/schema.sql`)
